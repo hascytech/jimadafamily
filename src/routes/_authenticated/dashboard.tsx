@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
-type DeathMode = "none" | "date" | "year";
+type DeathMode = "none" | "unknown" | "date" | "year";
 const empty = { full_name: "", gender: "male" as "male" | "female", father_id: "", birth_date: "", death_mode: "none" as DeathMode, death_date: "", notes: "" };
 
 function Dashboard() {
@@ -47,7 +47,7 @@ function Dashboard() {
     const d = m.death_date ?? "";
     setForm({
       full_name: m.full_name, gender: m.gender, father_id: m.father_id ?? "", birth_date: m.birth_date ?? "",
-      death_mode: !d ? "none" : /^\d{4}$/.test(d) ? "year" : "date", death_date: d, notes: m.notes ?? "",
+      death_mode: !d ? (m.is_deceased ? "unknown" : "none") : /^\d{4}$/.test(d) ? "year" : "date", death_date: d, notes: m.notes ?? "",
     });
   }
 
@@ -63,7 +63,7 @@ function Dashboard() {
     }
     const payload = {
       full_name: form.full_name.trim(), gender: form.gender, father_id: form.father_id || null,
-      birth_date: form.birth_date || null, death_date: death, notes: form.notes || null,
+      birth_date: form.birth_date || null, death_date: death, notes: form.notes || null, is_deceased: form.death_mode !== "none",
     };
     if (form.gender === "female" && editId && members.some((m) => m.father_id === editId))
       { toast.error("This member has descendants; only males can have downlines."); return; }
@@ -133,15 +133,15 @@ function Dashboard() {
               </div>
               <div className="space-y-2">
                 <Label>Death</Label>
-                <div className="flex gap-2 text-sm">
-                  {(["none", "date", "year"] as DeathMode[]).map((m) => (
+                <div className="flex flex-wrap gap-2 text-sm">
+                  {(["none", "unknown", "date", "year"] as DeathMode[]).map((m) => (
                     <button type="button" key={m} onClick={() => setForm({ ...form, death_mode: m, death_date: "" })}
                       className={`rounded-md border px-3 py-1 ${form.death_mode === m ? "bg-primary text-primary-foreground" : "bg-background"}`}>
-                      {m === "none" ? "Living" : m === "date" ? "Full date" : "Year only"}
+                      {m === "none" ? "Living" : m === "unknown" ? "Deceased (date unknown)" : m === "date" ? "Full date" : "Year only"}
                     </button>
                   ))}
                 </div>
-                {form.death_mode !== "none" && (
+                {(form.death_mode === "date" || form.death_mode === "year") && (
                   <Input placeholder={form.death_mode === "date" ? "dd-mm-yy" : "yyyy"} value={form.death_date}
                     onChange={(e) => setForm({ ...form, death_date: e.target.value })} />
                 )}

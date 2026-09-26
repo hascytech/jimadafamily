@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
 
 function Person({ m, all }: { m: Member; all: Member[] }) {
   const children = m.gender === "male" ? all.filter((c) => c.father_id === m.id) : [];
-  const deceased = !!m.death_date;
+  const deceased = m.is_deceased || !!m.death_date;
   return (
     <li className="relative pl-6 before:absolute before:left-0 before:top-5 before:h-px before:w-5 before:bg-border">
       <div
