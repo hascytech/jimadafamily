@@ -8,12 +8,13 @@ export type Member = {
   birth_date: string | null;
   death_date: string | null;
   notes: string | null;
+  is_deceased: boolean;
 };
 
 export async function fetchMembers(): Promise<Member[]> {
   const { data, error } = await supabase
     .from("members")
-    .select("id, full_name, gender, father_id, birth_date, death_date, notes")
+    .select("id, full_name, gender, father_id, birth_date, death_date, notes, is_deceased")
     .order("created_at");
   if (error) throw error;
   return (data ?? []) as Member[];
@@ -25,6 +26,6 @@ export function lifespan(m: Member) {
   const b = m.birth_date || "";
   const d = m.death_date || "";
   if (!b && !d) return "";
-  if (d) return `${b || "?"} – ${d}`;
+  if (d || m.is_deceased) return `${b || "?"} – ${d || "?"}`;
   return `b. ${b}`;
 }
