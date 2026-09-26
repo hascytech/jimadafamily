@@ -18,7 +18,6 @@ export const Route = createFileRoute("/")({
 
 function Person({ m, all }: { m: Member; all: Member[] }) {
   const children = m.gender === "male" ? all.filter((c) => c.father_id === m.id) : [];
-  const deceased = m.is_deceased || !!m.death_date;
   return (
     <li className="relative pl-6 before:absolute before:left-0 before:top-5 before:h-px before:w-5 before:bg-border">
       <div
@@ -27,7 +26,7 @@ function Person({ m, all }: { m: Member; all: Member[] }) {
         }`}
       >
         <span className="font-display text-lg font-semibold leading-tight">
-          {m.full_name} {deceased && <span className="text-muted-foreground">†</span>}
+          {m.full_name}
         </span>
         {lifespan(m) && <span className="text-xs text-muted-foreground">{lifespan(m)}</span>}
       </div>
@@ -66,7 +65,6 @@ function Index() {
         <div className="mt-6 flex gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-2"><i className="h-3 w-1 bg-primary" /> Male</span>
           <span className="flex items-center gap-2"><i className="h-3 w-1 bg-accent" /> Female</span>
-          <span>† Deceased</span>
         </div>
         <section className="mt-10 overflow-x-auto">
           {isLoading ? (
