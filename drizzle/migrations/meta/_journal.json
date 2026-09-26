@@ -15,6 +15,13 @@
       "when": 1790415571232,
       "tag": "0001_add_is_deceased",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790416321322,
+      "tag": "0002_member_numbers",
+      "breakpoints": true
     }
   ]
 }

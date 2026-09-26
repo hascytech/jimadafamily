@@ -38,6 +38,15 @@ function Dashboard() {
       return (data?.length ?? 0) > 0;
     },
   });
+  const { data: numbers = {} } = useQuery({
+    queryKey: ["memberNumbers", members.length],
+    enabled: !!isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase.from("member_numbers").select("member_id, number");
+      return Object.fromEntries((data ?? []).map((r) => [r.member_id, r.number])) as Record<string, number>;
+    },
+  });
+  const num = (id: string) => (numbers[id] ? `#${numbers[id]} ` : "");
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState<string | null>(null);
   const males = members.filter((m) => m.gender === "male" && m.id !== editId);
@@ -73,14 +82,14 @@ function Dashboard() {
     if (error) { toast.error(error.message); return; }
     toast.success(editId ? "Member updated" : "Member added");
     setForm(empty); setEditId(null);
-    qc.invalidateQueries({ queryKey: ["members"] });
+    qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
   }
 
   async function remove(id: string) {
     if (!confirm("Delete this member?")) return;
     const { error } = await supabase.from("members").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
-    qc.invalidateQueries({ queryKey: ["members"] });
+    qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
   }
 
   async function signOut() { await supabase.auth.signOut(); qc.clear(); nav({ to: "/" }); }
@@ -123,7 +132,7 @@ function Dashboard() {
                 <select className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.father_id}
                   onChange={(e) => setForm({ ...form, father_id: e.target.value })}>
                   <option value="">— None (top of the tree) —</option>
-                  {males.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+                  {males.map((m) => <option key={m.id} value={m.id}>{num(m.id)}{m.full_name}</option>)}
                 </select>
                 <p className="text-xs text-muted-foreground">Only male members can have children listed.</p>
               </div>
@@ -162,9 +171,9 @@ function Dashboard() {
                 {members.map((m) => (
                   <div key={m.id} className="flex items-center justify-between gap-4 p-4">
                     <div>
-                      <p className="font-medium">{m.full_name} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
+                      <p className="font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
                       <p className="text-xs text-muted-foreground">
-                        {nameOf(m.father_id) ? `Child of ${nameOf(m.father_id)}` : "Top of tree"}
+                        {nameOf(m.father_id) ? `Child of ${num(m.father_id!)}${nameOf(m.father_id)}` : "Top of tree"}
                         {lifespan(m) && ` · ${lifespan(m)}`}
                       </p>
                     </div>

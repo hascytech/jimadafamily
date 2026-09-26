@@ -14,6 +14,29 @@ export type Database = {
   }
   public: {
     Tables: {
+      member_numbers: {
+        Row: {
+          member_id: string
+          number: number
+        }
+        Insert: {
+          member_id: string
+          number?: number
+        }
+        Update: {
+          member_id?: string
+          number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_numbers_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       members: {
         Row: {
           birth_date: string | null
