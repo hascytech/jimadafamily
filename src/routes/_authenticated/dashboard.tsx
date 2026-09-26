@@ -66,7 +66,7 @@ function Dashboard() {
       birth_date: form.birth_date || null, death_date: death, notes: form.notes || null,
     };
     if (form.gender === "female" && editId && members.some((m) => m.father_id === editId))
-      return toast.error("This member has descendants; only males can have downlines.");
+      { toast.error("This member has descendants; only males can have downlines."); return; }
     const { error } = editId
       ? await supabase.from("members").update(payload).eq("id", editId)
       : await supabase.from("members").insert(payload);
