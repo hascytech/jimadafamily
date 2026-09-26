@@ -23,6 +23,7 @@ export type Database = {
           full_name: string
           gender: string
           id: string
+          is_deceased: boolean
           notes: string | null
         }
         Insert: {
@@ -33,6 +34,7 @@ export type Database = {
           full_name: string
           gender: string
           id?: string
+          is_deceased?: boolean
           notes?: string | null
         }
         Update: {
@@ -43,6 +45,7 @@ export type Database = {
           full_name?: string
           gender?: string
           id?: string
+          is_deceased?: boolean
           notes?: string | null
         }
         Relationships: [
