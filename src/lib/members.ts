@@ -23,9 +23,8 @@ export async function fetchMembers(): Promise<Member[]> {
 export const membersQuery = { queryKey: ["members"], queryFn: fetchMembers };
 
 export function lifespan(m: Member) {
-  const b = m.birth_date || "";
-  const d = m.death_date || "";
-  if (!b && !d) return "";
-  if (d || m.is_deceased) return `${b || "?"} – ${d || "?"}`;
-  return `b. ${b}`;
+  const parts: string[] = [];
+  if (m.birth_date) parts.push(`B: ${m.birth_date}`);
+  if (m.death_date) parts.push(`D: ${m.death_date}`);
+  return parts.join(" · ");
 }
