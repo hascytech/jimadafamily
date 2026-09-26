@@ -55,10 +55,10 @@ function Dashboard() {
     e.preventDefault();
     let death: string | null = null;
     if (form.death_mode === "date") {
-      if (!/^\d{2}-\d{2}-\d{2}$/.test(form.death_date)) return toast.error("Date of death must be dd-mm-yy");
+      if (!/^\d{2}-\d{2}-\d{2}$/.test(form.death_date)) { toast.error("Date of death must be dd-mm-yy"); return; }
       death = form.death_date;
     } else if (form.death_mode === "year") {
-      if (!/^\d{4}$/.test(form.death_date)) return toast.error("Year of death must be yyyy");
+      if (!/^\d{4}$/.test(form.death_date)) { toast.error("Year of death must be yyyy"); return; }
       death = form.death_date;
     }
     const payload = {
@@ -70,7 +70,7 @@ function Dashboard() {
     const { error } = editId
       ? await supabase.from("members").update(payload).eq("id", editId)
       : await supabase.from("members").insert(payload);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(editId ? "Member updated" : "Member added");
     setForm(empty); setEditId(null);
     qc.invalidateQueries({ queryKey: ["members"] });
@@ -79,7 +79,7 @@ function Dashboard() {
   async function remove(id: string) {
     if (!confirm("Delete this member?")) return;
     const { error } = await supabase.from("members").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["members"] });
   }
 
