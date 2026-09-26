@@ -1,0 +1,184 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { membersQuery, lifespan, type Member } from "@/lib/members";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — JIMADA FAMILY" },
+      { name: "description", content: "Add and manage JIMADA family members." },
+      { property: "og:title", content: "Dashboard — JIMADA FAMILY" },
+      { property: "og:description", content: "Add and manage JIMADA family members." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Dashboard,
+});
+
+type DeathMode = "none" | "date" | "year";
+const empty = { full_name: "", gender: "male" as "male" | "female", father_id: "", birth_date: "", death_mode: "none" as DeathMode, death_date: "", notes: "" };
+
+function Dashboard() {
+  const { user } = Route.useRouteContext();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const { data: members = [] } = useQuery(membersQuery);
+  const { data: isAdmin, isLoading: roleLoading } = useQuery({
+    queryKey: ["isAdmin", user.id],
+    queryFn: async () => {
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin");
+      return (data?.length ?? 0) > 0;
+    },
+  });
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState<string | null>(null);
+  const males = members.filter((m) => m.gender === "male" && m.id !== editId);
+
+  function startEdit(m: Member) {
+    setEditId(m.id);
+    const d = m.death_date ?? "";
+    setForm({
+      full_name: m.full_name, gender: m.gender, father_id: m.father_id ?? "", birth_date: m.birth_date ?? "",
+      death_mode: !d ? "none" : /^\d{4}$/.test(d) ? "year" : "date", death_date: d, notes: m.notes ?? "",
+    });
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    let death: string | null = null;
+    if (form.death_mode === "date") {
+      if (!/^\d{2}-\d{2}-\d{2}$/.test(form.death_date)) return toast.error("Date of death must be dd-mm-yy");
+      death = form.death_date;
+    } else if (form.death_mode === "year") {
+      if (!/^\d{4}$/.test(form.death_date)) return toast.error("Year of death must be yyyy");
+      death = form.death_date;
+    }
+    const payload = {
+      full_name: form.full_name.trim(), gender: form.gender, father_id: form.father_id || null,
+      birth_date: form.birth_date || null, death_date: death, notes: form.notes || null,
+    };
+    if (form.gender === "female" && editId && members.some((m) => m.father_id === editId))
+      return toast.error("This member has descendants; only males can have downlines.");
+    const { error } = editId
+      ? await supabase.from("members").update(payload).eq("id", editId)
+      : await supabase.from("members").insert(payload);
+    if (error) return toast.error(error.message);
+    toast.success(editId ? "Member updated" : "Member added");
+    setForm(empty); setEditId(null);
+    qc.invalidateQueries({ queryKey: ["members"] });
+  }
+
+  async function remove(id: string) {
+    if (!confirm("Delete this member?")) return;
+    const { error } = await supabase.from("members").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["members"] });
+  }
+
+  async function signOut() { await supabase.auth.signOut(); qc.clear(); nav({ to: "/" }); }
+
+  const nameOf = (id: string | null) => members.find((m) => m.id === id)?.full_name;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+          <Link to="/" className="font-display text-2xl font-bold tracking-[0.2em]">JIMADA</Link>
+          <div className="flex items-center gap-3 text-sm">
+            <Link to="/" className="text-muted-foreground hover:text-foreground">View tree</Link>
+            <Button variant="outline" size="sm" onClick={signOut}>Sign out</Button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        <h1 className="font-display text-4xl font-bold">Dashboard</h1>
+        {roleLoading ? null : !isAdmin ? (
+          <p className="mt-4 text-muted-foreground">Your account doesn't have permission to edit the family tree.</p>
+        ) : (
+          <div className="mt-8 grid gap-10 lg:grid-cols-[380px_1fr]">
+            <form onSubmit={save} className="space-y-4 rounded-lg border bg-card p-6 h-fit">
+              <h2 className="font-display text-2xl font-semibold">{editId ? "Edit member" : "Add member"}</h2>
+              <div className="space-y-2">
+                <Label>Full name</Label>
+                <Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Gender</Label>
+                <select className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.gender}
+                  onChange={(e) => setForm({ ...form, gender: e.target.value as "male" | "female" })}>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label>Father</Label>
+                <select className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.father_id}
+                  onChange={(e) => setForm({ ...form, father_id: e.target.value })}>
+                  <option value="">— None (top of the tree) —</option>
+                  {males.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">Only male members can have children listed.</p>
+              </div>
+              <div className="space-y-2">
+                <Label>Birth (optional)</Label>
+                <Input placeholder="dd-mm-yy or yyyy" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Death</Label>
+                <div className="flex gap-2 text-sm">
+                  {(["none", "date", "year"] as DeathMode[]).map((m) => (
+                    <button type="button" key={m} onClick={() => setForm({ ...form, death_mode: m, death_date: "" })}
+                      className={`rounded-md border px-3 py-1 ${form.death_mode === m ? "bg-primary text-primary-foreground" : "bg-background"}`}>
+                      {m === "none" ? "Living" : m === "date" ? "Full date" : "Year only"}
+                    </button>
+                  ))}
+                </div>
+                {form.death_mode !== "none" && (
+                  <Input placeholder={form.death_mode === "date" ? "dd-mm-yy" : "yyyy"} value={form.death_date}
+                    onChange={(e) => setForm({ ...form, death_date: e.target.value })} />
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label>Notes</Label>
+                <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" className="flex-1">{editId ? "Save changes" : "Add member"}</Button>
+                {editId && <Button type="button" variant="outline" onClick={() => { setEditId(null); setForm(empty); }}>Cancel</Button>}
+              </div>
+            </form>
+            <div>
+              <h2 className="font-display text-2xl font-semibold">Members ({members.length})</h2>
+              <div className="mt-4 divide-y divide-border rounded-lg border bg-card">
+                {members.length === 0 && <p className="p-4 text-sm text-muted-foreground">No members yet.</p>}
+                {members.map((m) => (
+                  <div key={m.id} className="flex items-center justify-between gap-4 p-4">
+                    <div>
+                      <p className="font-medium">{m.full_name} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
+                      <p className="text-xs text-muted-foreground">
+                        {nameOf(m.father_id) ? `Child of ${nameOf(m.father_id)}` : "Top of tree"}
+                        {lifespan(m) && ` · ${lifespan(m)}`}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => startEdit(m)}>Edit</Button>
+                      <Button size="sm" variant="destructive" onClick={() => remove(m.id)}>Delete</Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
