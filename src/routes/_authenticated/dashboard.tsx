@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 type DeathMode = "none" | "unknown" | "date" | "year";
-const empty = { full_name: "", gender: "male" as "male" | "female", father_id: "", birth_date: "", death_mode: "none" as DeathMode, death_date: "", notes: "" };
+const empty = { full_name: "", nickname: "", gender: "male" as "male" | "female", father_id: "", birth_date: "", death_mode: "none" as DeathMode, death_date: "", notes: "" };
 
 function Dashboard() {
   const { user } = Route.useRouteContext();
@@ -55,7 +55,7 @@ function Dashboard() {
     setEditId(m.id);
     const d = m.death_date ?? "";
     setForm({
-      full_name: m.full_name, gender: m.gender, father_id: m.father_id ?? "", birth_date: m.birth_date ?? "",
+      full_name: m.full_name, nickname: m.nickname ?? "", gender: m.gender, father_id: m.father_id ?? "", birth_date: m.birth_date ?? "",
       death_mode: !d ? (m.is_deceased ? "unknown" : "none") : /^\d{4}$/.test(d) ? "year" : "date", death_date: d, notes: m.notes ?? "",
     });
   }
@@ -71,7 +71,7 @@ function Dashboard() {
       death = form.death_date;
     }
     const payload = {
-      full_name: form.full_name.trim(), gender: form.gender, father_id: form.father_id || null,
+      full_name: form.full_name.trim(), nickname: form.nickname.trim() || null, gender: form.gender, father_id: form.father_id || null,
       birth_date: form.birth_date || null, death_date: death, notes: form.notes || null, is_deceased: form.death_mode !== "none",
     };
     if (form.gender === "female" && editId && members.some((m) => m.father_id === editId))
@@ -118,6 +118,10 @@ function Dashboard() {
               <div className="space-y-2">
                 <Label>Full name</Label>
                 <Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label>Nickname (optional)</Label>
+                <Input value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} />
               </div>
               <div className="space-y-2">
                 <Label>Gender</Label>
@@ -171,7 +175,7 @@ function Dashboard() {
                 {members.map((m) => (
                   <div key={m.id} className="flex items-center justify-between gap-4 p-4">
                     <div>
-                      <p className="font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
+                      <p className="font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name}{m.nickname && <em className="text-muted-foreground"> ({m.nickname})</em>} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
                       <p className="text-xs text-muted-foreground">
                         {nameOf(m.father_id) ? `Child of ${num(m.father_id!)}${nameOf(m.father_id)}` : "Top of tree"}
                         {lifespan(m) && ` · ${lifespan(m)}`}

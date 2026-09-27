@@ -28,6 +28,7 @@ function Person({ m, all }: { m: Member; all: Member[] }) {
         <span className="font-display text-lg font-semibold leading-tight">
           {m.full_name}
         </span>
+        {m.nickname && <span className="text-sm italic text-muted-foreground">{m.nickname}</span>}
         {lifespan(m) && <span className="text-xs text-muted-foreground">{lifespan(m)}</span>}
       </div>
       {children.length > 0 && (
@@ -62,10 +63,6 @@ function Index() {
           Generations traced through the male line. Sons carry the branches forward; daughters are
           honoured on their father's branch.
         </p>
-        <div className="mt-6 flex gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2"><i className="h-3 w-1 bg-primary" /> Male</span>
-          <span className="flex items-center gap-2"><i className="h-3 w-1 bg-accent" /> Female</span>
-        </div>
         <section className="mt-10 overflow-x-auto">
           {isLoading ? (
             <p className="text-muted-foreground">Loading family…</p>
