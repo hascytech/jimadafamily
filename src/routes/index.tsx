@@ -34,7 +34,7 @@ function Card({
   small?: boolean;
   count?: number;
   expanded?: boolean;
-  onToggle?: () => void;
+  onToggle?: (() => void) | undefined;
 }) {
   return (
     <div
@@ -88,7 +88,7 @@ function Branch({
   expanded: Set<string>;
   toggle: (id: string) => void;
   setFocus: (id: string) => void;
-  forceOpen?: boolean;
+  forceOpen?: boolean | undefined;
 }) {
   const children = kids(m);
   const open = forceOpen || expanded.has(m.id);
