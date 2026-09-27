@@ -22,6 +22,13 @@
       "when": 1790416321322,
       "tag": "0002_member_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790489034103,
+      "tag": "0003_add_nickname",
+      "breakpoints": true
     }
   ]
 }
