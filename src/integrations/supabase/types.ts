@@ -49,6 +49,7 @@ export type Database = {
           is_deceased: boolean
           nickname: string | null
           notes: string | null
+          sort_order: number
         }
         Insert: {
           birth_date?: string | null
@@ -61,6 +62,7 @@ export type Database = {
           is_deceased?: boolean
           nickname?: string | null
           notes?: string | null
+          sort_order?: number
         }
         Update: {
           birth_date?: string | null
@@ -73,6 +75,7 @@ export type Database = {
           is_deceased?: boolean
           nickname?: string | null
           notes?: string | null
+          sort_order?: number
         }
         Relationships: [
           {

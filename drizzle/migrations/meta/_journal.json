@@ -29,6 +29,13 @@
       "when": 1790489034103,
       "tag": "0003_add_nickname",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790589622207,
+      "tag": "0004_member_sort_order",
+      "breakpoints": true
     }
   ]
 }

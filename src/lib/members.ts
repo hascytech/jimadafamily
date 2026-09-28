@@ -16,6 +16,7 @@ export async function fetchMembers(): Promise<Member[]> {
   const { data, error } = await supabase
     .from("members")
     .select("id, full_name, nickname, gender, father_id, birth_date, death_date, notes, is_deceased")
+    .order("sort_order")
     .order("created_at");
   if (error) throw error;
   return (data ?? []) as Member[];
