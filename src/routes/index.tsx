@@ -119,8 +119,13 @@ function Index() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("focus");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [q, setQ] = useState("");
 
   const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
+  const term = q.trim().toLowerCase();
+  const results = term
+    ? all.filter((m) => m.full_name.toLowerCase().includes(term) || (m.nickname ?? "").toLowerCase().includes(term)).slice(0, 20)
+    : [];
   const kids = (m: Member) => (m.gender === "male" ? all.filter((c) => c.father_id === m.id) : []);
   const toggle = (id: string) =>
     setExpanded((s) => {
@@ -178,10 +183,59 @@ function Index() {
           <p className="mt-10 text-muted-foreground">No members yet. Add them from the dashboard.</p>
         ) : (
           <section className="mt-10 space-y-8">
+            <div className="relative">
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search family members by name…"
+                aria-label="Search family members"
+                className="w-full rounded-lg border border-input bg-card px-4 py-3 text-base shadow-sm outline-none focus:ring-2 focus:ring-primary"
+              />
+              {q.trim() && (
+                <div className="absolute z-10 mt-1 max-h-80 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-lg">
+                  {results.length === 0 ? (
+                    <p className="p-4 text-sm text-muted-foreground">No one found.</p>
+                  ) : (
+                    results.map((r) => {
+                      const f = r.father_id ? byId.get(r.father_id) : undefined;
+                      return (
+                        <div key={r.id} className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-0">
+                          <div>
+                            <p className="font-medium">{r.full_name}</p>
+                            {r.nickname && <p className="text-sm italic text-muted-foreground">{r.nickname}</p>}
+                            <p className="text-xs text-muted-foreground">
+                              {f ? `Child of ${f.full_name}` : "Top of tree"}
+                              {lifespan(r) && ` · ${lifespan(r)}`}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => { setQ(""); setFocus(r.id); }}
+                            className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                          >
+                            Explore family
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               {mode !== "full" ? (
-                <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-                  {ancestors.map((a) => (
+                <nav aria-label="Ancestors" className="flex flex-wrap items-center gap-1 rounded-md bg-muted px-3 py-1.5 text-sm text-muted-foreground">
+                  <span className="mr-1 text-xs uppercase tracking-widest">Lineage</span>
+                  {ancestors.length > 3 && (
+                    <span className="flex items-center gap-1">
+                      <button className="hover:text-foreground" title="Show earlier ancestors" onClick={() => setFocus(ancestors[0]!.id)}>
+                        {ancestors[0]!.full_name}
+                      </button>
+                      <span>› … ›</span>
+                    </span>
+                  )}
+                  {ancestors.slice(-3).map((a) => (
                     <span key={a.id} className="flex items-center gap-1">
                       <button className="hover:text-foreground hover:underline" onClick={() => setFocus(a.id)}>
                         {a.full_name}
