@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Mode = "focus" | "three" | "full";
+type Mode = "focus" | "full";
 
 function Card({
   m,
@@ -82,6 +82,7 @@ function Branch({
   toggle,
   setFocus,
   forceOpen,
+  depth = 0,
 }: {
   m: Member;
   kids: (m: Member) => Member[];
@@ -89,9 +90,11 @@ function Branch({
   toggle: (id: string) => void;
   setFocus: (id: string) => void;
   forceOpen?: boolean | undefined;
+  depth?: number;
 }) {
   const children = kids(m);
-  const open = forceOpen || expanded.has(m.id);
+  const auto = depth > 1;
+  const open = forceOpen || (auto ? !expanded.has(m.id) : expanded.has(m.id));
   return (
     <li className="relative pl-6 before:absolute before:left-0 before:top-6 before:h-px before:w-5 before:bg-border">
       <Card
@@ -104,7 +107,7 @@ function Branch({
       {open && children.length > 0 && (
         <ul className="ml-4 mt-2 space-y-2 border-l border-border">
           {children.map((c) => (
-            <Branch key={c.id} m={c} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} forceOpen={forceOpen} />
+            <Branch key={c.id} m={c} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} forceOpen={forceOpen} depth={depth - 1} />
           ))}
         </ul>
       )}
@@ -120,6 +123,9 @@ function Index() {
   const [mode, setMode] = useState<Mode>("focus");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
+  const [gens, setGens] = useState(3);
+  const showFather = gens >= 3;
+  const descDepth = gens - (showFather ? 2 : 1);
 
   const byId = useMemo(() => new Map(all.map((m) => [m.id, m])), [all]);
   const term = q.trim().toLowerCase();
@@ -155,7 +161,6 @@ function Index() {
 
   const modes: [Mode, string][] = [
     ["focus", "Explore"],
-    ["three", "3 generations"],
     ["full", "Full tree"],
   ];
 
@@ -248,6 +253,14 @@ function Index() {
               ) : (
                 <span className="text-sm text-muted-foreground">The whole family, fully expanded</span>
               )}
+              <div className="flex flex-wrap items-center gap-2">
+              {mode === "focus" && (
+                <div className="inline-flex items-center rounded-md border border-border text-sm" role="group" aria-label="Generations shown">
+                  <button type="button" aria-label="Fewer generations" disabled={gens <= 1} onClick={() => { setGens((g) => Math.max(1, g - 1)); setExpanded(new Set()); }} className="h-9 w-9 text-lg font-bold text-primary disabled:opacity-30">−</button>
+                  <span className="min-w-[7.5rem] px-2 text-center">{gens} {gens === 1 ? "generation" : "generations"}</span>
+                  <button type="button" aria-label="More generations" disabled={gens >= 8} onClick={() => { setGens((g) => Math.min(8, g + 1)); setExpanded(new Set()); }} className="h-9 w-9 text-lg font-bold text-primary disabled:opacity-30">+</button>
+                </div>
+              )}
               <div className="inline-flex rounded-md border border-border p-0.5 text-sm">
                 {modes.map(([k, label]) => (
                   <button
@@ -258,6 +271,7 @@ function Index() {
                     {label}
                   </button>
                 ))}
+              </div>
               </div>
             </div>
 
@@ -279,7 +293,7 @@ function Index() {
                   </div>
                 )}
 
-                {mode === "three" && father && (
+                {showFather && father && (
                   <div className="flex flex-col items-center gap-2">
                     <p className="text-xs uppercase tracking-widest text-muted-foreground">Father</p>
                     <Card m={father} onFocus={() => setFocus(father.id)} />
@@ -288,24 +302,24 @@ function Index() {
                 )}
 
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  {mode === "three" &&
+                  {showFather &&
                     siblings.slice(0, Math.ceil(siblings.length / 2)).map((s) => (
                       <Card key={s.id} m={s} small onFocus={() => setFocus(s.id)} />
                     ))}
                   <Card m={focus} focus />
-                  {mode === "three" &&
+                  {showFather &&
                     siblings.slice(Math.ceil(siblings.length / 2)).map((s) => (
                       <Card key={s.id} m={s} small onFocus={() => setFocus(s.id)} />
                     ))}
                 </div>
 
-                {children.length > 0 ? (
+                {descDepth < 1 ? null : children.length > 0 ? (
                   <div>
                     <p className="mb-3 text-center text-xs uppercase tracking-widest text-muted-foreground">Children</p>
                     <div className="overflow-x-auto">
                       <ul className="min-w-max space-y-2">
                         {children.map((c) => (
-                          <Branch key={c.id} m={c} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} />
+                          <Branch key={c.id} m={c} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} depth={descDepth} />
                         ))}
                       </ul>
                     </div>
