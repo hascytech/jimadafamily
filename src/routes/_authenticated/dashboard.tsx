@@ -96,6 +96,32 @@ function Dashboard() {
 
   const nameOf = (id: string | null) => members.find((m) => m.id === id)?.full_name;
 
+  const [drag, setDrag] = useState<{ id: string; fid: string } | null>(null);
+  const familyMap = new Map<string, Member[]>();
+  for (const m of members) {
+    const k = m.father_id ?? "";
+    if (!familyMap.has(k)) familyMap.set(k, []);
+    familyMap.get(k)!.push(m);
+  }
+  const families = [...familyMap.entries()].sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : 0));
+
+  async function drop(targetId: string, fid: string, group: Member[]) {
+    if (!drag || drag.fid !== fid || drag.id === targetId) { setDrag(null); return; }
+    const ids = group.map((g) => g.id).filter((id) => id !== drag.id);
+    const from = group.findIndex((g) => g.id === drag.id);
+    const to = group.findIndex((g) => g.id === targetId);
+    ids.splice(ids.indexOf(targetId) + (from < to ? 1 : 0), 0, drag.id);
+    setDrag(null);
+    qc.setQueryData<Member[]>(["members"], (old) => {
+      if (!old) return old;
+      const others = old.filter((m) => (m.father_id ?? "") !== fid);
+      return [...others, ...ids.map((id) => old.find((m) => m.id === id)!)];
+    });
+    const results = await Promise.all(ids.map((id, i) => supabase.from("members").update({ sort_order: i + 1 }).eq("id", id)));
+    if (results.some((r) => r.error)) toast.error("Couldn't save the new order");
+    qc.invalidateQueries({ queryKey: ["members"] });
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
@@ -170,24 +196,38 @@ function Dashboard() {
             </form>
             <div>
               <h2 className="font-display text-2xl font-semibold">Members ({members.length})</h2>
-              <div className="mt-4 divide-y divide-border rounded-lg border bg-card">
-                {members.length === 0 && <p className="p-4 text-sm text-muted-foreground">No members yet.</p>}
-                {members.map((m) => (
-                  <div key={m.id} className="flex items-center justify-between gap-4 p-4">
-                    <div>
-                      <p className="font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name}{m.nickname && <em className="text-muted-foreground"> ({m.nickname})</em>} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
-                      <p className="text-xs text-muted-foreground">
-                        {nameOf(m.father_id) ? `Child of ${num(m.father_id!)}${nameOf(m.father_id)}` : "Top of tree"}
-                        {lifespan(m) && ` · ${lifespan(m)}`}
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => startEdit(m)}>Edit</Button>
-                      <Button size="sm" variant="destructive" onClick={() => remove(m.id)}>Delete</Button>
-                    </div>
+              <p className="mt-1 text-sm text-muted-foreground">Drag ⋮⋮ to reorder brothers and sisters within their family.</p>
+              {members.length === 0 && <p className="mt-4 rounded-lg border bg-card p-4 text-sm text-muted-foreground">No members yet.</p>}
+              {families.map(([fid, group]) => (
+                <div key={fid || "root"} className="mt-6">
+                  <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">
+                    {fid ? `Children of ${num(fid)}${nameOf(fid) ?? ""}` : "Top of tree"}
+                  </p>
+                  <div className="divide-y divide-border rounded-lg border bg-card">
+                    {group.map((m) => (
+                      <div key={m.id}
+                        draggable
+                        onDragStart={() => setDrag({ id: m.id, fid })}
+                        onDragOver={(e) => { if (drag && drag.fid === fid) e.preventDefault(); }}
+                        onDrop={(e) => { e.preventDefault(); drop(m.id, fid, group); }}
+                        onDragEnd={() => setDrag(null)}
+                        className={`flex items-center justify-between gap-4 p-4 ${drag?.id === m.id ? "opacity-50" : ""} ${drag && drag.fid !== fid ? "opacity-60" : ""}`}>
+                        <div className="flex items-center gap-3">
+                          <span className="cursor-grab select-none text-muted-foreground" aria-label="Drag to reorder">⋮⋮</span>
+                          <div>
+                            <p className="font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name}{m.nickname && <em className="text-muted-foreground"> ({m.nickname})</em>} <span className="text-xs text-muted-foreground">({m.gender})</span></p>
+                            {lifespan(m) && <p className="text-xs text-muted-foreground">{lifespan(m)}</p>}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" onClick={() => startEdit(m)}>Edit</Button>
+                          <Button size="sm" variant="destructive" onClick={() => remove(m.id)}>Delete</Button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
