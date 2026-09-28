@@ -1,0 +1,2 @@
+ALTER TABLE public.members ADD COLUMN sort_order integer NOT NULL DEFAULT 0;
+UPDATE public.members m SET sort_order = s.rn FROM (SELECT id, row_number() OVER (PARTITION BY father_id ORDER BY created_at) AS rn FROM public.members) s WHERE s.id = m.id;
