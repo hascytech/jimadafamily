@@ -229,8 +229,8 @@ function Index() {
                   <span className="mr-1 text-xs uppercase tracking-widest">Lineage</span>
                   {ancestors.length > 3 && (
                     <span className="flex items-center gap-1">
-                      <button className="hover:text-foreground" title="Show earlier ancestors" onClick={() => setFocus(ancestors[0].id)}>
-                        {ancestors[0].full_name}
+                      <button className="hover:text-foreground" title="Show earlier ancestors" onClick={() => setFocus(ancestors[0]!.id)}>
+                        {ancestors[0]!.full_name}
                       </button>
                       <span>› … ›</span>
                     </span>
