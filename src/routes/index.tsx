@@ -228,6 +228,20 @@ function Index() {
           </Link>
         </div>
       </header>
+      {focus && mode === "focus" && (
+        <div className="pointer-events-none sticky top-0 z-20 flex justify-center px-4 pt-2">
+          <div
+            key={focus.id}
+            role="status"
+            aria-live="polite"
+            className="pointer-events-auto flex max-w-full animate-scale-in items-center gap-2 rounded-full border border-primary/30 bg-card/95 px-4 py-1.5 text-sm shadow-md backdrop-blur motion-reduce:animate-none"
+          >
+            <span className="shrink-0 text-xs uppercase tracking-widest text-muted-foreground">You are here</span>
+            <span className="truncate font-semibold">{focus.full_name}</span>
+            <span className="shrink-0 rounded-full bg-accent/30 px-2 py-0.5 text-xs font-medium">Gen {ancestors.length + 1}</span>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
         <p className="text-xs uppercase tracking-[0.3em] text-accent-foreground/70">Our lineage</p>
         <h1 className="font-display text-4xl font-bold sm:text-5xl md:text-7xl">JIMADA FAMILY</h1>
@@ -331,7 +345,7 @@ function Index() {
                 </ul>
               </div>
             ) : (
-              <>
+              <div key={focus.id} className="animate-fade-in space-y-6 motion-reduce:animate-none sm:space-y-8">
                 {roots.length > 1 && ancestors.length === 0 && (
                   <div className="flex flex-col gap-2 opacity-80 sm:flex-row sm:flex-wrap">
                     {roots.filter((r) => r.id !== focus.id).map((r) => (
@@ -382,7 +396,7 @@ function Index() {
                 ) : (
                   <p className="text-center text-sm text-muted-foreground">No children recorded.</p>
                 )}
-              </>
+              </div>
             )}
           </section>
         )}
