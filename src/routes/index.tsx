@@ -396,7 +396,7 @@ function Index() {
                 ) : (
                   <p className="text-center text-sm text-muted-foreground">No children recorded.</p>
                 )}
-              </>
+              </div>
             )}
           </section>
         )}
