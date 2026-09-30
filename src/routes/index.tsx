@@ -200,6 +200,14 @@ function Index() {
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
     });
+  const resetTree = () => {
+    setFocusId(null);
+    setGens(3);
+    setMode("focus");
+    setExpanded(new Set());
+    setQ("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const setFocus = (id: string) => {
     setFocusId(id);
     setExpanded(new Set());
