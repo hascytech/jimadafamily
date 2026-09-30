@@ -64,7 +64,7 @@ function Dashboard() {
     e.preventDefault();
     let death: string | null = null;
     if (form.death_mode === "date") {
-      if (!/^\d{2}-\d{2}-\d{2}$/.test(form.death_date)) { toast.error("Date of death must be dd-mm-yy"); return; }
+      if (!/^\d{2}-\d{2}-\d{4}$/.test(form.death_date)) { toast.error("Date of death must be dd-mm-yyyy"); return; }
       death = form.death_date;
     } else if (form.death_mode === "year") {
       if (!/^\d{4}$/.test(form.death_date)) { toast.error("Year of death must be yyyy"); return; }
@@ -168,7 +168,7 @@ function Dashboard() {
               </div>
               <div className="space-y-2">
                 <Label>Birth (optional)</Label>
-                <Input placeholder="dd-mm-yy or yyyy" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
+                <Input placeholder="dd-mm-yyyy or yyyy" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
               </div>
               <div className="space-y-2">
                 <Label>Death</Label>
@@ -181,7 +181,7 @@ function Dashboard() {
                   ))}
                 </div>
                 {(form.death_mode === "date" || form.death_mode === "year") && (
-                  <Input placeholder={form.death_mode === "date" ? "dd-mm-yy" : "yyyy"} value={form.death_date}
+                  <Input placeholder={form.death_mode === "date" ? "dd-mm-yyyy" : "yyyy"} value={form.death_date}
                     onChange={(e) => setForm({ ...form, death_date: e.target.value })} />
                 )}
               </div>
