@@ -26,7 +26,7 @@ export const membersQuery = { queryKey: ["members"], queryFn: fetchMembers };
 
 export function lifespan(m: Member) {
   const parts: string[] = [];
-  if (m.birth_date) parts.push(`B: ${m.birth_date}`);
-  if (m.death_date) parts.push(`D: ${m.death_date}`);
+  if (m.birth_date) parts.push(`Born ${m.birth_date}`);
+  if (m.death_date) parts.push(`Died ${m.death_date}`);
   return parts.join(" · ");
 }
