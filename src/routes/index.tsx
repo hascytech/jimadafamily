@@ -77,18 +77,19 @@ function Card({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={expanded ? "Collapse branch" : "Expand branch"}
+          aria-label={`${expanded ? "Collapse" : "Expand"} the children of ${m.full_name}`}
           aria-expanded={expanded}
-          className="flex min-h-11 w-11 shrink-0 items-center justify-center border-r border-border text-xl font-bold text-primary active:bg-muted hover:bg-muted"
+          className="flex min-h-11 w-11 shrink-0 items-center justify-center rounded-l-md border-r border-border text-xl font-bold text-primary active:bg-muted hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          {expanded ? "−" : "+"}
+          <span aria-hidden>{expanded ? "−" : "+"}</span>
         </button>
       )}
       <button
         type="button"
         onClick={onFocus}
         disabled={!onFocus}
-        className={`flex min-h-11 min-w-0 flex-1 flex-col items-start text-left active:bg-muted/60 ${small ? "px-3 py-2" : "px-4 py-2.5"}`}
+        aria-label={`Focus the tree on ${m.full_name}${m.nickname ? ` (${m.nickname})` : ""}${lifespan(m) ? `, ${lifespan(m)}` : ""}${count ? `, ${plural(count, "child", "children")}` : ""}`}
+        className={`flex min-h-11 min-w-0 flex-1 flex-col items-start text-left active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${small ? "px-3 py-2" : "px-4 py-2.5"}`}
       >
         <span className={`w-full truncate font-display font-semibold leading-tight ${small ? "text-base" : "text-lg"}`}>{m.full_name}</span>
         {m.nickname && <span className="text-sm italic text-muted-foreground">{m.nickname}</span>}
@@ -165,23 +166,29 @@ function Index() {
     return map;
   }, [all, byId]);
   const kids = (m: Member) => (m.gender === "male" ? childMap.get(m.id) ?? [] : []);
-  const statsCache = useMemo(() => {
-    const cache = new Map<string, Stats>();
-    const desc = (m: Member, seen = 0): number =>
-      seen > 60 ? 0 : kids(m).reduce((s, c) => s + 1 + desc(c, seen + 1), 0);
-    for (const m of all) {
-      const c = kids(m);
-      cache.set(m.id, {
-        children: c.length,
-        grandchildren: c.reduce((s, x) => s + kids(x).length, 0),
-        descendants: desc(m),
-        siblings: m.father_id ? Math.max(0, (childMap.get(m.father_id)?.length ?? 1) - 1) : 0,
-      });
-    }
-    return cache;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, childMap]);
-  const statsOf = (m: Member) => statsCache.get(m.id) ?? { children: 0, grandchildren: 0, descendants: 0 };
+  // Stats computed lazily and memoised per person, so only people on screen are counted.
+  const statsCache = useMemo(() => new Map<string, Stats>(), [childMap]);
+  const descCache = useMemo(() => new Map<string, number>(), [childMap]);
+  const desc = (m: Member, guard = 0): number => {
+    const hit = descCache.get(m.id);
+    if (hit !== undefined) return hit;
+    const n = guard > 200 ? 0 : kids(m).reduce((s, c) => s + 1 + desc(c, guard + 1), 0);
+    descCache.set(m.id, n);
+    return n;
+  };
+  const statsOf = (m: Member): Stats => {
+    const hit = statsCache.get(m.id);
+    if (hit) return hit;
+    const c = kids(m);
+    const s = {
+      children: c.length,
+      grandchildren: c.reduce((t, x) => t + kids(x).length, 0),
+      descendants: desc(m),
+      siblings: m.father_id ? Math.max(0, (childMap.get(m.father_id)?.length ?? 1) - 1) : 0,
+    };
+    statsCache.set(m.id, s);
+    return s;
+  };
 
   const term = q.trim().toLowerCase();
   const results = term
@@ -193,6 +200,14 @@ function Index() {
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
     });
+  const resetTree = () => {
+    setFocusId(null);
+    setGens(3);
+    setMode("focus");
+    setExpanded(new Set());
+    setQ("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const setFocus = (id: string) => {
     setFocusId(id);
     setExpanded(new Set());
@@ -316,19 +331,27 @@ function Index() {
                   <span className="font-semibold text-foreground">{focus.full_name}</span>
                 </nav>
               ) : (
-                <span className="text-sm text-muted-foreground">The whole family, fully expanded</span>
+                <span className="text-sm text-muted-foreground">The whole family — deeper branches open with +</span>
               )}
               <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                <button
+                  type="button"
+                  onClick={resetTree}
+                  aria-label="Return to the family founder with 3 generations"
+                  className="col-span-2 min-h-11 rounded-md border border-primary bg-card px-4 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-1"
+                >
+                  ⌂ Back to founder
+                </button>
                 {mode === "focus" && (
                   <div className="col-span-2 flex items-center justify-between rounded-md border border-border bg-card text-sm sm:col-span-1" role="group" aria-label="Generations shown">
-                    <button type="button" aria-label="Fewer generations" disabled={gens <= 1} onClick={() => { setGens((g) => Math.max(1, g - 1)); setExpanded(new Set()); }} className="h-11 w-11 text-xl font-bold text-primary disabled:opacity-30">−</button>
-                    <span className="min-w-[7.5rem] px-2 text-center">{plural(gens, "generation", "generations")}</span>
-                    <button type="button" aria-label="More generations" disabled={gens >= 8} onClick={() => { setGens((g) => Math.min(8, g + 1)); setExpanded(new Set()); }} className="h-11 w-11 text-xl font-bold text-primary disabled:opacity-30">+</button>
+                    <button type="button" aria-label="Show fewer generations" disabled={gens <= 1} onClick={() => { setGens((g) => Math.max(1, g - 1)); setExpanded(new Set()); }} className="h-11 w-11 rounded text-xl font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30">−</button>
+                    <span className="min-w-[7.5rem] px-2 text-center" aria-live="polite">{plural(gens, "generation", "generations")}</span>
+                    <button type="button" aria-label="Show more generations" disabled={gens >= 8} onClick={() => { setGens((g) => Math.min(8, g + 1)); setExpanded(new Set()); }} className="h-11 w-11 rounded text-xl font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30">+</button>
                   </div>
                 )}
-                <div className="col-span-2 grid grid-cols-2 rounded-md border border-border bg-card p-0.5 text-sm sm:col-span-1 sm:inline-flex">
+                <div className="col-span-2 grid grid-cols-2 rounded-md border border-border bg-card p-0.5 text-sm sm:col-span-1 sm:inline-flex" role="group" aria-label="Tree view">
                   {modes.map(([k, label]) => (
-                    <button key={k} onClick={() => setMode(k)} className={`min-h-10 rounded px-4 ${mode === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+                    <button key={k} type="button" aria-pressed={mode === k} onClick={() => { setMode(k); setExpanded(new Set()); }} className={`min-h-10 rounded px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
                       {label}
                     </button>
                   ))}
@@ -338,9 +361,9 @@ function Index() {
 
             {mode === "full" ? (
               <div className="overflow-x-auto pb-2">
-                <ul className="min-w-max space-y-3">
+                <ul className="min-w-max space-y-3" aria-label="Full family tree">
                   {roots.map((r) => (
-                    <Branch key={r.id} m={r} statsOf={statsOf} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} forceOpen />
+                    <Branch key={r.id} m={r} statsOf={statsOf} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} depth={4} />
                   ))}
                 </ul>
               </div>
