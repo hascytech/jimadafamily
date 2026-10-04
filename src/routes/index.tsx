@@ -50,13 +50,16 @@ function Card({
         {m.nickname && <p className="text-base italic text-muted-foreground">{m.nickname}</p>}
         {lifespan(m) && <p className="mt-1 text-sm text-muted-foreground">{lifespan(m)}</p>}
         {stats && (
-          <dl className="mt-4 grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
-            {[
-              ["Children", stats.children],
-              ["Grandchildren", stats.grandchildren],
-              ["Descendants", stats.descendants],
-              ["Siblings", stats.siblings ?? 0],
-            ].map(([k, v]) => (
+          <dl className={`mt-4 grid gap-2 text-xs text-muted-foreground ${m.gender === "male" ? "grid-cols-2 sm:grid-cols-4" : "mx-auto max-w-[10rem] grid-cols-1"}`}>
+            {(m.gender === "male"
+              ? [
+                  ["Children", stats.children],
+                  ["Grandchildren", stats.grandchildren],
+                  ["Descendants", stats.descendants],
+                  ["Siblings", stats.siblings ?? 0],
+                ]
+              : [["Siblings", stats.siblings ?? 0]]
+            ).map(([k, v]) => (
               <div key={k} className="rounded-md bg-muted px-2 py-1.5">
                 <dd className="text-base font-semibold text-foreground">{v}</dd>
                 <dt>{k}</dt>
