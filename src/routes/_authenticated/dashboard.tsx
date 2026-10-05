@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { membersQuery, lifespan, type Member } from "@/lib/members";
 import { Button } from "@/components/ui/button";
@@ -97,6 +97,16 @@ function Dashboard() {
   const nameOf = (id: string | null) => members.find((m) => m.id === id)?.full_name;
 
   const [drag, setDrag] = useState<{ id: string; fid: string } | null>(null);
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try { setClosed(new Set(JSON.parse(localStorage.getItem("jimada-closed-families") ?? "[]"))); } catch { /* ignore */ }
+  }, []);
+  const toggleFamily = (k: string) => setClosed((s) => {
+    const n = new Set(s);
+    if (n.has(k)) n.delete(k); else n.add(k);
+    localStorage.setItem("jimada-closed-families", JSON.stringify([...n]));
+    return n;
+  });
   const familyMap = new Map<string, Member[]>();
   for (const m of members) {
     const k = m.father_id ?? "";
@@ -200,10 +210,13 @@ function Dashboard() {
               {members.length === 0 && <p className="mt-4 rounded-lg border bg-card p-4 text-sm text-muted-foreground">No members yet.</p>}
               {families.map(([fid, group]) => (
                 <div key={fid || "root"} className="mt-6">
-                  <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">
+                  <button type="button" onClick={() => toggleFamily(fid || "root")} aria-expanded={!closed.has(fid || "root")}
+                    className="mb-2 flex w-full items-center gap-2 text-left text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
+                    <span aria-hidden className="w-4 text-base font-bold text-primary">{closed.has(fid || "root") ? "+" : "−"}</span>
                     {fid ? `Children of ${num(fid)}${nameOf(fid) ?? ""}` : "Top of tree"}
-                  </p>
-                  <div className="divide-y divide-border rounded-lg border bg-card">
+                    <span className="normal-case tracking-normal">({group.length})</span>
+                  </button>
+                  {!closed.has(fid || "root") && <div className="divide-y divide-border rounded-lg border bg-card">
                     {group.map((m) => (
                       <div key={m.id}
                         draggable
@@ -225,7 +238,7 @@ function Dashboard() {
                         </div>
                       </div>
                     ))}
-                  </div>
+                  </div>}
                 </div>
               ))}
             </div>
