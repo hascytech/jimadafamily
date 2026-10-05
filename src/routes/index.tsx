@@ -154,6 +154,7 @@ function Index() {
   const [mode, setMode] = useState<Mode>("focus");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const gens = 3;
   const showFather = gens >= 3;
   const descDepth = gens - (showFather ? 2 : 1);
@@ -243,6 +244,9 @@ function Index() {
             <button type="button" onClick={() => { setMode("full"); setExpanded(new Set()); setQ(""); }} aria-current={mode === "full" ? "page" : undefined} className={`min-h-11 rounded-md px-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === "full" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
               View Full Tree
             </button>
+            <button type="button" onClick={() => { setSearchOpen((o) => !o); setQ(""); }} aria-expanded={searchOpen} className={`min-h-11 rounded-md px-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${searchOpen ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+              Search
+            </button>
             <Link to="/dashboard" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">
               Dashboard
             </Link>
@@ -263,11 +267,13 @@ function Index() {
           <p className="mt-10 text-muted-foreground">No members yet. Add them from the dashboard.</p>
         ) : (
           <section className="mt-8 space-y-6 sm:mt-10 sm:space-y-8">
-            <div className="relative">
+            {searchOpen && <div className="relative">
               <input
                 type="search"
+                autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Escape") { setQ(""); setSearchOpen(false); } }}
                 placeholder="Search family members by name…"
                 aria-label="Search family members"
                 className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base shadow-sm outline-none focus:ring-2 focus:ring-primary"
@@ -291,7 +297,7 @@ function Index() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => { setQ(""); setFocus(r.id); }}
+                            onClick={() => { setQ(""); setSearchOpen(false); setFocus(r.id); }}
                             className="min-h-11 shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
                           >
                             Explore
@@ -302,7 +308,7 @@ function Index() {
                   )}
                 </div>
               )}
-            </div>
+            </div>}
 
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               {mode !== "full" ? (
