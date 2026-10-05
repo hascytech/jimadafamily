@@ -97,6 +97,7 @@ function Dashboard() {
   const nameOf = (id: string | null) => members.find((m) => m.id === id)?.full_name;
 
   const [drag, setDrag] = useState<{ id: string; fid: string } | null>(null);
+  const [q, setQ] = useState("");
   const [closed, setClosed] = useState<Set<string>>(new Set());
   useEffect(() => {
     try { setClosed(new Set(JSON.parse(localStorage.getItem("jimada-closed-families") ?? "[]"))); } catch { /* ignore */ }
@@ -207,6 +208,29 @@ function Dashboard() {
             <div>
               <h2 className="font-display text-2xl font-semibold">Members ({members.length})</h2>
               <p className="mt-1 text-sm text-muted-foreground">Drag ⋮⋮ to reorder brothers and sisters within their family.</p>
+              <div className="relative mt-4">
+                <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members by name…" aria-label="Search members" />
+                {q.trim() && (
+                  <div className="absolute z-10 mt-1 max-h-[60vh] w-full overflow-y-auto rounded-lg border bg-card shadow-lg">
+                    {(() => {
+                      const t = q.trim().toLowerCase();
+                      const res = members.filter((m) => m.full_name.toLowerCase().includes(t) || (m.nickname ?? "").toLowerCase().includes(t)).slice(0, 30);
+                      if (!res.length) return <p className="p-3 text-sm text-muted-foreground">No one found.</p>;
+                      return res.map((m) => (
+                        <div key={m.id} className="flex items-center justify-between gap-3 border-b px-3 py-2 last:border-0">
+                          <div className="min-w-0">
+                            <p className="truncate font-medium"><span className="text-muted-foreground">{num(m.id)}</span>{m.full_name}{m.nickname && <em className="text-muted-foreground"> ({m.nickname})</em>}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {m.father_id ? `${m.gender === "male" ? "Son" : "Daughter"} of ${num(m.father_id)}${nameOf(m.father_id) ?? ""}` : "Top of tree"}
+                            </p>
+                          </div>
+                          <Button size="sm" variant="outline" onClick={() => { setQ(""); startEdit(m); }}>Edit</Button>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                )}
+              </div>
               {members.length === 0 && <p className="mt-4 rounded-lg border bg-card p-4 text-sm text-muted-foreground">No members yet.</p>}
               {families.map(([fid, group]) => (
                 <div key={fid || "root"} className="mt-6">
