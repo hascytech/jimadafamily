@@ -154,7 +154,7 @@ function Index() {
   const [mode, setMode] = useState<Mode>("focus");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
-  const [gens, setGens] = useState(3);
+  const gens = 3;
   const showFather = gens >= 3;
   const descDepth = gens - (showFather ? 2 : 1);
 
@@ -205,7 +205,6 @@ function Index() {
     });
   const resetTree = () => {
     setFocusId(null);
-    setGens(3);
     setMode("focus");
     setExpanded(new Set());
     setQ("");
@@ -231,19 +230,23 @@ function Index() {
   const siblings = father ? kids(father).filter((s) => s.id !== focus?.id) : [];
   const children = focus ? kids(focus) : [];
 
-  const modes: [Mode, string][] = [
-    ["focus", "Explore"],
-    ["full", "Full tree"],
-  ];
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <span className="font-display text-2xl font-bold tracking-[0.2em]">JIMADA</span>
-          <Link to="/dashboard" className="px-2 py-2 text-sm text-muted-foreground hover:text-foreground">
-            Dashboard
-          </Link>
+          <nav aria-label="Main menu" className="flex items-center gap-1 text-sm">
+            <button type="button" onClick={resetTree} aria-current={mode === "focus" ? "page" : undefined} className={`min-h-11 rounded-md px-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === "focus" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+              Home
+            </button>
+            <button type="button" onClick={() => { setMode("full"); setExpanded(new Set()); setQ(""); }} aria-current={mode === "full" ? "page" : undefined} className={`min-h-11 rounded-md px-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === "full" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+              View Full Tree
+            </button>
+            <Link to="/dashboard" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">
+              Dashboard
+            </Link>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
@@ -322,30 +325,6 @@ function Index() {
               ) : (
                 <span className="text-sm text-muted-foreground">The whole family — deeper branches open with +</span>
               )}
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                <button
-                  type="button"
-                  onClick={resetTree}
-                  aria-label="Return to the family founder with 3 generations"
-                  className="col-span-2 min-h-11 rounded-md border border-primary bg-card px-4 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-1"
-                >
-                  ⌂ Back to founder
-                </button>
-                {mode === "focus" && (
-                  <div className="col-span-2 flex items-center justify-between rounded-md border border-border bg-card text-sm sm:col-span-1" role="group" aria-label="Generations shown">
-                    <button type="button" aria-label="Show fewer generations" disabled={gens <= 1} onClick={() => { setGens((g) => Math.max(1, g - 1)); setExpanded(new Set()); }} className="h-11 w-11 rounded text-xl font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30">−</button>
-                    <span className="min-w-[7.5rem] px-2 text-center" aria-live="polite">{plural(gens, "generation", "generations")}</span>
-                    <button type="button" aria-label="Show more generations" disabled={gens >= 8} onClick={() => { setGens((g) => Math.min(8, g + 1)); setExpanded(new Set()); }} className="h-11 w-11 rounded text-xl font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30">+</button>
-                  </div>
-                )}
-                <div className="col-span-2 grid grid-cols-2 rounded-md border border-border bg-card p-0.5 text-sm sm:col-span-1 sm:inline-flex" role="group" aria-label="Tree view">
-                  {modes.map(([k, label]) => (
-                    <button key={k} type="button" aria-pressed={mode === k} onClick={() => { setMode(k); setExpanded(new Set()); }} className={`min-h-10 rounded px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {mode === "full" ? (
