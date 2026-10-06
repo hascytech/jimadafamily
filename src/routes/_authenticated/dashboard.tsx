@@ -49,6 +49,7 @@ function Dashboard() {
   const num = (id: string) => (numbers[id] ? `#${numbers[id]} ` : "");
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState<string | null>(null);
+  const [fq, setFq] = useState("");
   const males = members.filter((m) => m.gender === "male" && m.id !== editId);
 
   function startEdit(m: Member) {
@@ -170,11 +171,32 @@ function Dashboard() {
               </div>
               <div className="space-y-2">
                 <Label>Father</Label>
-                <select className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.father_id}
-                  onChange={(e) => setForm({ ...form, father_id: e.target.value })}>
-                  <option value="">— None (top of the tree) —</option>
-                  {males.map((m) => <option key={m.id} value={m.id}>{num(m.id)}{m.full_name}</option>)}
-                </select>
+                {form.father_id ? (
+                  <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <span className="truncate">{num(form.father_id)}{nameOf(form.father_id)}</span>
+                    <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setForm({ ...form, father_id: "" })}>Change</button>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <Input type="search" value={fq} onChange={(e) => setFq(e.target.value)} placeholder="Type to search fathers… (empty = top of tree)" aria-label="Search father" />
+                    {fq.trim() && (
+                      <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-card shadow-lg">
+                        {(() => {
+                          const t = fq.trim().toLowerCase();
+                          const res = males.filter((m) => m.full_name.toLowerCase().includes(t) || (m.nickname ?? "").toLowerCase().includes(t)).slice(0, 30);
+                          if (!res.length) return <p className="p-3 text-sm text-muted-foreground">No one found.</p>;
+                          return res.map((m) => (
+                            <button type="button" key={m.id} onClick={() => { setForm({ ...form, father_id: m.id }); setFq(""); }}
+                              className="block w-full border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted">
+                              <span className="text-muted-foreground">{num(m.id)}</span>{m.full_name}
+                              <span className="block text-xs text-muted-foreground">{m.father_id ? `Son of ${num(m.father_id)}${nameOf(m.father_id) ?? ""}` : "Top of tree"}</span>
+                            </button>
+                          ));
+                        })()}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <p className="text-xs text-muted-foreground">Only male members can have children listed.</p>
               </div>
               <div className="space-y-2">
