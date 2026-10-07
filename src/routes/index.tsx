@@ -359,39 +359,34 @@ function Index() {
                   </div>
                 )}
 
-                <div className="grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-                  {showFather && siblings.length > 0 && (
-                    <div className="order-2 flex flex-col gap-2 opacity-75 lg:order-1 lg:items-end">
-                      <p className="text-xs uppercase tracking-widest text-muted-foreground lg:hidden">Siblings</p>
-                      {siblings.slice(0, Math.ceil(siblings.length / 2)).map((s) => (
-                        <Card key={s.id} m={s} small stats={statsOf(s)} onFocus={() => setFocus(s.id)} />
-                      ))}
-                    </div>
-                  )}
-                  <div className="order-1 flex justify-center lg:order-2 lg:col-start-2">
-                    <Card m={focus} focus stats={statsOf(focus)} />
-                  </div>
-                  {showFather && siblings.length > 1 && (
-                    <div className="order-3 flex flex-col gap-2 opacity-75 lg:items-start">
-                      {siblings.slice(Math.ceil(siblings.length / 2)).map((s) => (
-                        <Card key={s.id} m={s} small stats={statsOf(s)} onFocus={() => setFocus(s.id)} />
-                      ))}
-                    </div>
-                  )}
+                <div className="flex justify-center">
+                  <Card m={focus} focus stats={statsOf(focus)} />
                 </div>
 
-                {descDepth < 1 ? null : children.length > 0 ? (
+                {focus.gender === "male" &&
+                  (children.length > 0 ? (
+                    <div>
+                      <div className="mx-auto mb-3 h-6 w-px bg-border" />
+                      <p className="mb-3 text-center text-xs uppercase tracking-widest text-muted-foreground">Children</p>
+                      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        {children.map((c) => (
+                          <Branch key={c.id} m={c} statsOf={statsOf} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} depth={descDepth} />
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="text-center text-sm text-muted-foreground">No children recorded.</p>
+                  ))}
+
+                {showFather && siblings.length > 0 && (
                   <div>
-                    <div className="mx-auto mb-3 h-6 w-px bg-border" />
-                    <p className="mb-3 text-center text-xs uppercase tracking-widest text-muted-foreground">Children</p>
-                    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                      {children.map((c) => (
-                        <Branch key={c.id} m={c} statsOf={statsOf} kids={kids} expanded={expanded} toggle={toggle} setFocus={setFocus} depth={descDepth} />
+                    <p className="mb-3 text-center text-xs uppercase tracking-widest text-muted-foreground">Siblings</p>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      {siblings.map((s) => (
+                        <Card key={s.id} m={s} small stats={statsOf(s)} onFocus={() => setFocus(s.id)} />
                       ))}
-                    </ul>
+                    </div>
                   </div>
-                ) : (
-                  <p className="text-center text-sm text-muted-foreground">No children recorded.</p>
                 )}
               </div>
             )}
