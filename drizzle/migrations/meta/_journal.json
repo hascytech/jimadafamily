@@ -50,6 +50,13 @@
       "when": 1791380429711,
       "tag": "0006_gallery_images",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791380442946,
+      "tag": "0007_gallery_files_read",
+      "breakpoints": true
     }
   ]
 }
