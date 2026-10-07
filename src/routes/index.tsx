@@ -247,6 +247,9 @@ function Index() {
             <button type="button" onClick={() => { setSearchOpen((o) => !o); setQ(""); }} aria-expanded={searchOpen} className={`min-h-11 rounded-md px-3 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${searchOpen ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
               Search
             </button>
+            <Link to="/gallery" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">
+              Gallery
+            </Link>
             <Link to="/dashboard" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">
               Dashboard
             </Link>
