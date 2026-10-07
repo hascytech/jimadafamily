@@ -43,6 +43,13 @@
       "when": 1790748253863,
       "tag": "0005_full_year_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791380429711,
+      "tag": "0006_gallery_images",
+      "breakpoints": true
     }
   ]
 }
