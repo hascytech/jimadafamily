@@ -141,6 +141,7 @@ function Dashboard() {
           <Link to="/" className="font-display text-2xl font-bold tracking-[0.2em]">JIMADA</Link>
           <div className="flex items-center gap-3 text-sm">
             <Link to="/" className="text-muted-foreground hover:text-foreground">View tree</Link>
+            <Link to="/gallery-admin" className="text-muted-foreground hover:text-foreground">Manage gallery</Link>
             <Button variant="outline" size="sm" onClick={signOut}>Sign out</Button>
           </div>
         </div>
