@@ -114,16 +114,17 @@ function Slideshow({ images }: { images: GalleryImage[] }) {
   const n = images.length;
   const go = (d: number) => setI((x) => (x + d + n) % n);
   const [tx, setTx] = useState<number | null>(null);
+  const cur = images[i]!;
   return (
     <div className="mx-auto max-w-4xl">
       <div className="relative overflow-hidden rounded-xl bg-foreground/90"
-        onTouchStart={(e) => setTx(e.touches[0].clientX)}
-        onTouchEnd={(e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); setTx(null); }}>
-        <img key={images[i].id} src={images[i].url} alt={images[i].caption ?? ""} className="mx-auto h-[60vh] max-h-[640px] w-full object-contain animate-in fade-in" />
+        onTouchStart={(e) => setTx(e.touches[0]!.clientX)}
+        onTouchEnd={(e) => { if (tx === null) return; const dx = e.changedTouches[0]!.clientX - tx; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); setTx(null); }}>
+        <img key={cur.id} src={cur.url} alt={cur.caption ?? ""} className="mx-auto h-[60vh] max-h-[640px] w-full object-contain animate-in fade-in" />
         <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 top-1/2 h-11 w-11 -translate-y-1/2 rounded-full bg-background/80 text-xl">‹</button>
         <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 top-1/2 h-11 w-11 -translate-y-1/2 rounded-full bg-background/80 text-xl">›</button>
       </div>
-      <p className="mt-3 min-h-6 text-center text-sm">{images[i].caption} <span className="text-muted-foreground">({i + 1}/{n})</span></p>
+      <p className="mt-3 min-h-6 text-center text-sm">{cur.caption} <span className="text-muted-foreground">({i + 1}/{n})</span></p>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
         {images.map((img, j) => (
           <button key={img.id} type="button" onClick={() => setI(j)} aria-label={`Show photo ${j + 1}`}
@@ -162,7 +163,7 @@ function Lightbox({ images, index, onIndex, onClose }: { images: GalleryImage[];
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [index, n, onClose, onIndex]);
-  const img = images[index];
+  const img = images[index]!;
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-foreground/95 p-4" onClick={onClose}>
       <img src={img.url} alt={img.caption ?? ""} className="max-h-[80vh] max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
