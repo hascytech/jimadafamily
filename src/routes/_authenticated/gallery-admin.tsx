@@ -70,7 +70,7 @@ function GalleryAdmin() {
   async function reorder(from: number, to: number) {
     if (from === to || to < 0 || to >= items.length) return;
     const next = [...items];
-    const [m] = next.splice(from, 1);
+    const m = next.splice(from, 1)[0]!;
     next.splice(to, 0, m);
     setItems(next);
     const results = await Promise.all(next.map((it, i) => supabase.from("gallery_images").update({ sort_order: i }).eq("id", it.id)));
