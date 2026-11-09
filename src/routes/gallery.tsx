@@ -53,6 +53,7 @@ function GalleryPage() {
         <p className="text-xs uppercase tracking-[0.3em] text-accent-foreground/70">Memories</p>
         <h1 className="font-display text-4xl font-bold sm:text-6xl">Family Gallery</h1>
 
+        <p className="mt-4 text-sm text-muted-foreground">Select your preferred way to view the photos:</p>
         <div role="radiogroup" aria-label="Display style" className="mt-6 flex flex-wrap gap-2">
           {STYLES.map((s) => (
             <button key={s.id} type="button" role="radio" aria-checked={style === s.id} onClick={() => pick(s.id)}
