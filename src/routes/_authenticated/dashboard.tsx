@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { membersQuery, lifespan, type Member } from "@/lib/members";
+import { adminMembersQuery, lifespan, type AdminMember, type Member } from "@/lib/members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,7 @@ function Dashboard() {
   const { user } = Route.useRouteContext();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const { data: members = [] } = useQuery(membersQuery);
+  const { data: members = [] } = useQuery(adminMembersQuery);
   const { data: isAdmin, isLoading: roleLoading } = useQuery({
     queryKey: ["isAdmin", user.id],
     queryFn: async () => {
@@ -52,7 +52,7 @@ function Dashboard() {
   const [fq, setFq] = useState("");
   const males = members.filter((m) => m.gender === "male" && m.id !== editId);
 
-  function startEdit(m: Member) {
+  function startEdit(m: AdminMember) {
     setEditId(m.id);
     const d = m.death_date ?? "";
     setForm({
@@ -83,14 +83,14 @@ function Dashboard() {
     if (error) { toast.error(error.message); return; }
     toast.success(editId ? "Member updated" : "Member added");
     setForm(empty); setEditId(null);
-    qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
+    qc.invalidateQueries({ queryKey: ["admin-members"] }); qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
   }
 
   async function remove(id: string) {
     if (!confirm("Delete this member?")) return;
     const { error } = await supabase.from("members").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
-    qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
+    qc.invalidateQueries({ queryKey: ["admin-members"] }); qc.invalidateQueries({ queryKey: ["members"] }); qc.invalidateQueries({ queryKey: ["memberNumbers"] });
   }
 
   async function signOut() { await supabase.auth.signOut(); qc.clear(); nav({ to: "/" }); }
@@ -124,13 +124,14 @@ function Dashboard() {
     const to = group.findIndex((g) => g.id === targetId);
     ids.splice(ids.indexOf(targetId) + (from < to ? 1 : 0), 0, drag.id);
     setDrag(null);
-    qc.setQueryData<Member[]>(["members"], (old) => {
+    qc.setQueryData<AdminMember[]>(["admin-members"], (old) => {
       if (!old) return old;
       const others = old.filter((m) => (m.father_id ?? "") !== fid);
       return [...others, ...ids.map((id) => old.find((m) => m.id === id)!)];
     });
     const results = await Promise.all(ids.map((id, i) => supabase.from("members").update({ sort_order: i + 1 }).eq("id", id)));
     if (results.some((r) => r.error)) toast.error("Couldn't save the new order");
+    qc.invalidateQueries({ queryKey: ["admin-members"] });
     qc.invalidateQueries({ queryKey: ["members"] });
   }
 

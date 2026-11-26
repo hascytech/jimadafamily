@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Public family and gallery reads use narrowly scoped read-only database functions; direct table reads remain admin-only so notes and other private columns stay private.
+- Admin areas require both the approved account email and the database admin role; database policies remain the final access boundary.
+- Public gallery images use public object URLs without a broad storage-object read policy, preserving public viewing without exposing object listings.

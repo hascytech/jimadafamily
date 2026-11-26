@@ -134,6 +134,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_gallery: {
+        Args: never
+        Returns: {
+          caption: string
+          created_at: string
+          id: string
+          path: string
+          sort_order: number
+        }[]
+      }
+      get_public_members: {
+        Args: never
+        Returns: {
+          birth_date: string
+          created_at: string
+          death_date: string
+          father_id: string
+          full_name: string
+          gender: string
+          id: string
+          is_deceased: boolean
+          nickname: string
+          sort_order: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
