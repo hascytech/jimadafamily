@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicGalleryImages } from "@/lib/gallery.functions";
 
 export type GalleryImage = {
   id: string;
@@ -10,13 +10,7 @@ export type GalleryImage = {
 };
 
 export async function fetchGallery(): Promise<GalleryImage[]> {
-  const { data, error } = await supabase.rpc("get_public_gallery");
-  if (error) throw error;
-  if (!data.length) return [];
-  return data.map((image) => ({
-    ...image,
-    url: supabase.storage.from("gallery").getPublicUrl(image.path).data.publicUrl,
-  })) as GalleryImage[];
+  return (await getPublicGalleryImages()) as GalleryImage[];
 }
 
 export const galleryQuery = queryOptions({ queryKey: ["gallery"], queryFn: fetchGallery });

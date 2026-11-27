@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { adminMembersQuery, lifespan, type AdminMember, type Member } from "@/lib/members";
+import { adminMembersQuery, lifespan, type AdminMember } from "@/lib/members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -109,7 +109,7 @@ function Dashboard() {
     localStorage.setItem("jimada-closed-families", JSON.stringify([...n]));
     return n;
   });
-  const familyMap = new Map<string, Member[]>();
+  const familyMap = new Map<string, AdminMember[]>();
   for (const m of members) {
     const k = m.father_id ?? "";
     if (!familyMap.has(k)) familyMap.set(k, []);
@@ -117,7 +117,7 @@ function Dashboard() {
   }
   const families = [...familyMap.entries()].sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : 0));
 
-  async function drop(targetId: string, fid: string, group: Member[]) {
+  async function drop(targetId: string, fid: string, group: AdminMember[]) {
     if (!drag || drag.fid !== fid || drag.id === targetId) { setDrag(null); return; }
     const ids = group.map((g) => g.id).filter((id) => id !== drag.id);
     const from = group.findIndex((g) => g.id === drag.id);

@@ -1,7 +1,8 @@
-import { expect, test } from "bun:test";
+import { strictEqual } from "node:assert";
+import { test } from "node:test";
 import { isApprovedAdminEmail } from "./admin-access-policy";
 
 test("only the approved administrator email is allowed", () => {
-  expect(isApprovedAdminEmail("imranmuhd2000@gmail.com")).toBe(true);
-  expect(isApprovedAdminEmail("other@example.com")).toBe(false);
+  strictEqual(isApprovedAdminEmail("imranmuhd2000@gmail.com"), true);
+  strictEqual(isApprovedAdminEmail("other@example.com"), false);
 });
