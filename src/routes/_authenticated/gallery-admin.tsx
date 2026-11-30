@@ -14,6 +14,8 @@ export const Route = createFileRoute("/_authenticated/gallery-admin")({
       { name: "description", content: "Upload, caption and arrange family photos." },
       { property: "og:title", content: "Manage Gallery — JIMADA FAMILY" },
       { property: "og:description", content: "Upload, caption and arrange family photos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: GalleryAdmin,

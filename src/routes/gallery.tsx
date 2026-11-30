@@ -45,6 +45,7 @@ function GalleryPage() {
           <nav aria-label="Main menu" className="flex items-center gap-1 text-sm">
             <Link to="/" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">Home</Link>
             <span className="flex min-h-11 items-center rounded-md px-3 font-semibold">Gallery</span>
+            <Link to="/contact" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">Contact</Link>
             <Link to="/dashboard" className="flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:bg-muted hover:text-foreground">Dashboard</Link>
           </nav>
         </div>
