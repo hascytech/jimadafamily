@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { galleryQuery, type GalleryImage } from "@/lib/gallery";
+import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -74,6 +75,7 @@ function GalleryPage() {
             : <Album images={images} onOpen={setOpen} />}
         </div>
       </main>
+      <SiteFooter />
       {open !== null && images[open] && (
         <Lightbox images={images} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
       )}

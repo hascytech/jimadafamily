@@ -14,3 +14,4 @@
 - Public family and gallery reads use narrowly scoped read-only database functions; direct table reads remain admin-only so notes and other private columns stay private.
 - Admin areas require both the approved account email and the database admin role; database policies remain the final access boundary.
 - Public gallery images use short-lived signed URLs created only for listed gallery entries; keep the bucket private and avoid broad storage-object read policies.
+- Keep shared public navigation and footer content in a reusable component so family, gallery, and contact pages stay consistent.

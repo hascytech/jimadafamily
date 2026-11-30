@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -77,6 +78,7 @@ function ContactPage() {
           </article>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

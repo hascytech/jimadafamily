@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { membersQuery, lifespan, type Member } from "@/lib/members";
+import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -399,6 +400,7 @@ function Index() {
           </section>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }
